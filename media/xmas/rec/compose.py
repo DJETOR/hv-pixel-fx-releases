@@ -152,11 +152,10 @@ def ui_crop(t, rec, side):
     x = max(0, min(img.width - sw, x)); y = max(0, min(img.height - sw, y))
     return img.crop((int(x), int(y), int(x + sw), int(y + sw)))
 
-def big_clip(name, s, t, t0, dur, region, out_w, out_h):
+def big_clip(name, s, t, t0, dur, region, out_w, out_h, zoom=True):
     im = clipframe(name, s)
     x0, y0, x1, y1 = region
-    z = 1 + 0.08 * (t - t0) / dur
-    z *= punch(t, t0)
+    z = (1 + 0.08 * (t - t0) / dur) * punch(t, t0) if zoom else 1.0
     cw = (x1 - x0) / z; ch = (y1 - y0) / z
     cxr = (x0 + x1) / 2; cyr = (y0 + y1) / 2
     return im.crop((int(cxr - cw / 2), int(cyr - ch / 2), int(cxr + cw / 2), int(cyr + ch / 2))).resize((out_w, out_h), Image.LANCZOS)
@@ -213,11 +212,13 @@ def make(fi):
         return fr
     if t < E:  # D countdown
         snow(fr, t, 60)
-        im = big_clip('c5', t - Dd + 0.3, t, Dd, E - Dd, (510, 128, 1410, 1028), 1000, 1000)
-        panel(fr, im, 520)
+        im = big_clip('c5', t - Dd + 0.3, t, Dd, E - Dd, (512, 128, 1408, 640), 1000, 571, zoom=False)
+        sc = punch(t, Dd)
+        if sc > 1: im = im.resize((int(1000 * sc), int(571 * sc)), Image.LANCZOS)
+        panel(fr, im, 700 - (im.height - 571) // 2)
         put(fr, S['an_k'], W / 2, 300, t, Dd)
         put(fr, S['cuenta'], W / 2, 405, t, Dd + 0.05)
-        put(fr, S['cap_cuenta'], W / 2, 1585, t, Dd + 0.5)
+        put(fr, S['cap_cuenta'], W / 2, 1360, t, Dd + 0.5)
         return fr
     if t < Fp:  # E fireworks
         src = clipframe('fw', t - E + 0.3)
