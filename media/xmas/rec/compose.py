@@ -96,7 +96,8 @@ def punch(t, t0):  # zoom punch at cut
 cam = []
 cx, cy = 820.0, 470.0
 for i, (x, y) in enumerate(CUR):
-    tx = x * 0.6 + 830 * 0.4; ty = y * 0.55 + 470 * 0.45
+    tx = x * 0.6 + 830 * 0.4
+    ty = 455 + (y - 455) * (0.5 if y < 200 else 0.12)
     cx += (tx - cx) * 0.09; cy += (ty - cy) * 0.09
     cam.append((cx, cy))
 
@@ -219,11 +220,17 @@ def make(fi):
         put(fr, S['cap_cuenta'], W / 2, 1585, t, Dd + 0.5)
         return fr
     if t < Fp:  # E fireworks
-        im = big_clip('c6', t - E + 1.0, t, E, Fp - E, (410, 100, 1510, 1060), 1000, 1000)
-        panel(fr, im, 520)
+        src = clipframe('fw', t - E + 0.3)
+        sc = 640 / src.height; big = src.resize((int(src.width * sc), 640), Image.LANCZOS)
+        u = (t - E) / (Fp - E); x = int((big.width - 1000) * (0.5 - 0.5 * math.cos(math.pi * u)))
+        im = big.crop((x, 0, x + 1000, 640))
+        a = np.asarray(im, np.float32); gl = np.asarray(im.filter(ImageFilter.GaussianBlur(10)), np.float32)
+        im = Image.fromarray(np.clip(a * 1.6 + gl * 1.4, 0, 255).astype('uint8'))
+        snow(fr, t, 50)
+        panel(fr, im, 690)
         put(fr, S['an_k'], W / 2, 300, t, E)
         put(fr, S['fuegos'], W / 2, 405, t, E + 0.05)
-        put(fr, S['cap_fuegos'], W / 2, 1585, t, E + 0.4)
+        put(fr, S['cap_fuegos'], W / 2, 1450, t, E + 0.4)
         return fr
     if t < Gg:  # F palettes (UI)
         rec = t - REC_OFF_F
