@@ -5,7 +5,7 @@ import numpy as np
 W, H, FPS = 1080, 1920, 30
 D = '/home/user/st/'
 G = '/home/user/ig/'
-TOTAL = 35.6
+TOTAL = 36.2
 N = int(TOTAL * FPS)
 F = lambda n, s: ImageFont.truetype(G + n, int(s))
 GOLD = (255, 205, 90); RED = (255, 51, 38); WH = (255, 255, 255); SOFT = (235, 230, 225)
@@ -251,8 +251,11 @@ def make(fi):
         return fr
     if t < Hh:  # G available + texto LED
         snow(fr, t, 90)
-        im = big_clip('c8', t - Gg + 0.5, t, Gg, Hh - Gg, (0, 110, 1920, 1070), 1000, 500)
-        panel(fr, im, 820)
+        src = clipframe('tx', t - Gg)
+        im = src.crop((690, 25, 1478, 485)).resize((1000, 584), Image.LANCZOS)
+        sc = punch(t, Gg)
+        if sc > 1: im = im.resize((int(1000 * sc), int(584 * sc)), Image.LANCZOS)
+        panel(fr, im, 760 - (im.height - 584) // 2)
         put(fr, S['ed_k'], W / 2, 330, t, Gg)
         put(fr, S['disp1'], W / 2, 450, t, Gg + 0.05)
         put(fr, S['disp2'], W / 2, 610, t, Gg + 0.35)
