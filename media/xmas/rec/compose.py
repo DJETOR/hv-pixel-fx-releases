@@ -212,13 +212,16 @@ def make(fi):
         return fr
     if t < E:  # D countdown
         snow(fr, t, 60)
-        im = big_clip('c5', t - Dd + 0.3, t, Dd, E - Dd, (512, 128, 1408, 640), 1000, 571, zoom=False)
+        src = clipframe('cd', t - Dd)
+        cen = src.crop((690, 25, 1478, 485)).resize((1000, 584), Image.LANCZOS)
         sc = punch(t, Dd)
-        if sc > 1: im = im.resize((int(1000 * sc), int(571 * sc)), Image.LANCZOS)
-        panel(fr, im, 700 - (im.height - 571) // 2)
+        if sc > 1: cen = cen.resize((int(1000 * sc), int(584 * sc)), Image.LANCZOS)
+        panel(fr, cen, 540 - (cen.height - 584) // 2)
+        full = src.resize((1000, int(1000 * src.height / src.width)), Image.LANCZOS)
+        panel(fr, full, 1185)
         put(fr, S['an_k'], W / 2, 300, t, Dd)
         put(fr, S['cuenta'], W / 2, 405, t, Dd + 0.05)
-        put(fr, S['cap_cuenta'], W / 2, 1360, t, Dd + 0.5)
+        put(fr, S['cap_cuenta'], W / 2, 1540, t, Dd + 0.5)
         return fr
     if t < Fp:  # E fireworks
         src = clipframe('fw', t - E + 0.3)
